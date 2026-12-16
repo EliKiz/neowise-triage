@@ -3,34 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Входящие заявки</title>
-  <style>
-    body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.5 system-ui, sans-serif; }
-    textarea { box-sizing: border-box; display: block; width: 100%; margin: .5rem 0; padding: .5rem; font: inherit; }
-    button { padding: .4rem .8rem; font: inherit; }
-    pre { white-space: pre-wrap; }
-  </style>
+  <title>Разбор заявки · Neowise</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <h1>Входящие заявки</h1>
-  <form>
-    <label for="message">Текст заявки</label>
-    <textarea id="message" rows="4"></textarea>
-    <button type="submit">Разобрать заявку</button>
-  </form>
-  <pre id="result" aria-live="polite"></pre>
-  <script type="module">
-    const form = document.querySelector("form");
-    const result = document.querySelector("#result");
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const reply = await fetch("/api/triage", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: document.querySelector("#message").value }),
-      });
-      result.textContent = JSON.stringify(await reply.json(), null, 2);
-    });
-  </script>
+  <header>
+    <div class="wrap bar">
+      <strong class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#6545e7"/>
+          <path fill="#c8bdff" d="M7 25V9h5l10 12V9h5v16h-5L12 13v12z"/>
+          <path fill="white" d="M7 25V9h5l15 16h-6L12 15v10z"/>
+        </svg>
+        Neowise
+      </strong>
+      <span class="demo">Демо-режим</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Разбор заявки</h1>
+    <p class="intro">AI определит тему сообщения и подготовит черновик ответа для проверки.</p>
+    <div class="workspace">
+      <form class="panel">
+        <div class="row">
+          <label for="message">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 4h14q2 0 2 2v10q0 2-2 2H9l-6 4V6q0-2 2-2Z M8 9h8m-8 4h5"/>
+            </svg>
+            Текст заявки
+          </label>
+          <button type="reset" hidden>Очистить</button>
+        </div>
+        <textarea id="message" rows="7" aria-describedby="error"
+          placeholder="Вставьте сообщение клиента или выберите пример…"></textarea>
+        <p id="error" role="alert"></p>
+        <div class="examples">
+          <span>Примеры</span>
+          <button type="button" data-example="Здравствуйте! Подскажите, пожалуйста, когда ждать доставку заказа №1248?">Доставка</button>
+          <button type="button" data-example="Добрый день! Какая стоимость подписки на год для команды из пяти человек?">Цена</button>
+          <button type="button" data-example="Как изменить адрес электронной почты в профиле?">Другое</button>
+          <button type="button" data-example="Когда будет доставка? [timeout]">Таймаут</button>
+        </div>
+        <button class="action" type="submit">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9Z M19 2v6m-3-3h6"/>
+          </svg>
+          Разобрать заявку
+        </button>
+      </form>
+
+      <section class="panel" aria-labelledby="title">
+        <h2 id="title">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 3H5v18h14V8l-5-5Zm0 0v6h5M9 13h6m-6 4h4"/>
+          </svg>
+          Результат разбора
+        </h2>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <div id="empty" class="center">
+            <svg width="168" height="116" viewBox="0 0 168 116" aria-hidden="true">
+              <ellipse cx="84" cy="61" rx="68" ry="44" fill="#f4f1ff"/>
+              <g transform="rotate(-9 80 60)">
+                <rect x="57" y="18" width="62" height="84" rx="9" fill="#ddd5ff"/>
+                <rect x="50" y="13" width="62" height="84" rx="9" fill="white" stroke="#b4a2fa" stroke-width="2"/>
+                <path d="M64 33h16m-16 13h34M64 57h34M64 68h21" stroke="#d4cafa" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <path d="M117 49Q119 69 139 71Q119 73 117 93Q115 73 95 71Q115 69 117 49Z" fill="#8866f4" stroke="white" stroke-width="3"/>
+              <path d="M136 35v14m-7-7h14M25 58v10m-5-5h10" stroke="#aa95ff" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="32" cy="31" r="3" fill="#d1c3ff"/>
+            </svg>
+            <h3>Здесь появятся тема и черновик</h3>
+            <p>Введите текст и нажмите «Разобрать заявку».</p>
+          </div>
+          <p id="loading" class="center" hidden>Разбираем заявку…</p>
+          <div id="manual" class="center" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/>
+            </svg>
+            <h3>Нужен ручной разбор</h3>
+            <p>AI не смог подготовить ответ. Проверьте заявку и ответьте клиенту вручную.</p>
+          </div>
+          <div id="ready" hidden>
+            <p>Тема <strong id="topic"></strong></p>
+            <h3>Черновик ответа</h3>
+            <p id="draft"></p>
+            <button id="copy" class="action">Скопировать черновик</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p class="note">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5l8-3Zm-4 9 3 3 5-5"/>
+      </svg>
+      Проверьте черновик перед отправкой. Сервис сам не отправляет ответы.
+    </p>
+  </main>
 </body>
 </html>
