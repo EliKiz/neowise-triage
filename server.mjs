@@ -3,7 +3,15 @@ import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { classify } from "./mock-ai.mjs";
 
-const html = await readFile(new URL("./index.html", import.meta.url));
+const assets = new Map();
+for (const [file, type] of [
+  ["index.html", "text/html"],
+  ["style.css", "text/css"],
+  ["app.js", "text/javascript"],
+]) {
+  const body = await readFile(new URL(file, import.meta.url));
+  assets.set(file === "index.html" ? "/" : "/" + file, { type, body });
+}
 const topics = new Set(["delivery", "pricing", "other"]);
 const modelTimeoutMs = 300;
 const manualReview = { status: "manual_review", topic: null, draft: null };
@@ -38,9 +46,10 @@ async function triage(text) {
 }
 
 export const server = createServer(async (request, response) => {
-  if (request.method === "GET" && request.url === "/") {
-    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-    response.end(html);
+  const asset = assets.get(request.url);
+  if (request.method === "GET" && asset) {
+    response.writeHead(200, { "Content-Type": asset.type + "; charset=utf-8" });
+    response.end(asset.body);
     return;
   }
   if (request.method !== "POST" || request.url !== "/api/triage") {
